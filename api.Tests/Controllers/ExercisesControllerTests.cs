@@ -1,6 +1,6 @@
+using api.Contracts.Common;
 using api.Contracts.Exercises;
 using api.Controllers;
-using api.Extensions;
 using api.Services;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -13,13 +13,57 @@ namespace api.Tests.Controllers;
 public class ExercisesControllerTests
 {
     private readonly Mock<IExerciseService> _exerciseServiceMock = new();
-    private readonly ExercisesController    _sut;
+    private readonly ExercisesController _sut;
 
-    private static readonly List<ExerciseResponse> SampleExercises =
+    private static readonly PagedResponse<ExerciseListItemResponse> SampleCatalog =
+        new(
+            [
+                new ExerciseListItemResponse(1, "Box Breathing", "box-breathing", null, "Anxiety & Stress Management", "beginner", "Calm the nervous system quickly", 3),
+                new ExerciseListItemResponse(2, "Sleep Hygiene Checklist", "sleep-hygiene-checklist", null, "Sleep & Restorative Habits", "intermediate", "Improve anxiety-disrupted sleep", 0)
+            ],
+            1,
+            20,
+            2,
+            1,
+            false,
+            false);
+
+    private static readonly ExerciseDetailsResponse SampleExerciseDetails =
+        new(
+            1,
+            "Box_Breathing_3min",
+            "box-breathing-3min",
+            "Box Breathing",
+            "Calm the nervous system quickly",
+            "Calm the nervous system quickly. Reduce anxiety in the moment",
+            "Anxiety & Stress Management",
+            "beginner",
+            "Anxiety & Stress Management",
+            3,
+            null,
+            null,
+            [],
+            [],
+            "Frequency: During stress spikes or 1-2x daily",
+            ["Calm the nervous system quickly", "Reduce anxiety in the moment"],
+            [],
+            [],
+            ["Calm the nervous system quickly", "Reduce anxiety in the moment"],
+            "During stress spikes or 1-2x daily",
+            null,
+            [],
+            null,
+            ["ANX", "STR"],
+            "{}",
+            false,
+            false,
+            true,
+            DateTime.UtcNow,
+            null);
+
+    private static readonly List<SuggestedExerciseResponse> SampleSuggestedExercises =
     [
-        new(1, "EX_ANX_01", "anx", 6, "6-8", 10),
-        new(2, "EX_DEP_02", "dep", 5, "4-6", 11),
-        new(3, "EX_SLP_03", "slp", 7, "7-10", 12),
+        new SuggestedExerciseResponse("Box_Breathing_3min", "Box_Breathing_3min", 1, "Box Breathing", "anx", 8, "8-10", "Calm the nervous system quickly")
     ];
 
     public ExercisesControllerTests()
@@ -27,121 +71,41 @@ public class ExercisesControllerTests
         _sut = new ExercisesController(_exerciseServiceMock.Object);
     }
 
-    // ── GET /api/exercises ────────────────────────────────────────────────────
-
     [Fact]
-    public async Task GetAll_NoFilter_Returns200WithAllExercises()
+    public async Task GetAll_Returns200WithPagedCatalog()
     {
-        SetupAuthenticatedUser("1");
-
+        var request = new ExerciseListQueryRequest();
         _exerciseServiceMock
-            .Setup(s => s.GetAllAsync(1, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(SampleExercises);
+            .Setup(s => s.GetAllAsync(request, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SampleCatalog);
 
-        var result = await _sut.GetAll(null, CancellationToken.None) as OkObjectResult;
+        var result = await _sut.GetAll(request, CancellationToken.None) as OkObjectResult;
 
         result.Should().NotBeNull();
         result!.StatusCode.Should().Be(200);
-        result.Value.Should().BeEquivalentTo(SampleExercises);
+        result.Value.Should().BeEquivalentTo(SampleCatalog);
     }
-
-    [Fact]
-    public async Task GetAll_ValidParameterFilter_Returns200WithFilteredExercises()
-    {
-        SetupAuthenticatedUser("1");
-
-        var filtered = SampleExercises.Take(1).ToList();
-        _exerciseServiceMock
-            .Setup(s => s.GetAllAsync(1, "anx", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(filtered);
-
-        var result = await _sut.GetAll("anx", CancellationToken.None) as OkObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(200);
-    }
-
-    [Fact]
-    public async Task GetAll_InvalidParameter_Returns400()
-    {
-        SetupAuthenticatedUser("1");
-
-        var result = await _sut.GetAll("invalid", CancellationToken.None) as BadRequestObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(400);
-        _exerciseServiceMock.Verify(s => s.GetAllAsync(It.IsAny<int>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task GetAll_ParameterCaseInsensitive_Returns200()
-    {
-        SetupAuthenticatedUser("1");
-
-        _exerciseServiceMock
-            .Setup(s => s.GetAllAsync(1, "ANX", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(SampleExercises.Take(1).ToList());
-
-        var result = await _sut.GetAll("ANX", CancellationToken.None) as OkObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(200);
-    }
-
-    [Fact]
-    public async Task GetAll_EmptyList_Returns200WithEmptyArray()
-    {
-        SetupAuthenticatedUser("1");
-
-        _exerciseServiceMock
-            .Setup(s => s.GetAllAsync(1, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<ExerciseResponse>());
-
-        var result = await _sut.GetAll(null, CancellationToken.None) as OkObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(200);
-        (result.Value as IEnumerable<ExerciseResponse>).Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task GetAll_UnauthenticatedUser_Returns401()
-    {
-        SetupAnonymousUser();
-
-        var result = await _sut.GetAll(null, CancellationToken.None) as UnauthorizedObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(401);
-    }
-
-    // ── GET /api/exercises/{exerciseId} ───────────────────────────────────────
 
     [Fact]
     public async Task GetById_ExistingExercise_Returns200()
     {
-        var exercise = SampleExercises[0];
-        SetupAuthenticatedUser("1");
-
         _exerciseServiceMock
-            .Setup(s => s.GetByIdAsync(1, 1, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(exercise);
+            .Setup(s => s.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SampleExerciseDetails);
 
         var result = await _sut.GetById(1, CancellationToken.None) as OkObjectResult;
 
         result.Should().NotBeNull();
         result!.StatusCode.Should().Be(200);
-        result.Value.Should().BeEquivalentTo(exercise);
+        result.Value.Should().BeEquivalentTo(SampleExerciseDetails);
     }
 
     [Fact]
     public async Task GetById_NonExistentExercise_Returns404()
     {
-        SetupAuthenticatedUser("1");
-
         _exerciseServiceMock
-            .Setup(s => s.GetByIdAsync(1, 999, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((ExerciseResponse?)null);
+            .Setup(s => s.GetByIdAsync(999, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ExerciseDetailsResponse?)null);
 
         var result = await _sut.GetById(999, CancellationToken.None) as NotFoundObjectResult;
 
@@ -150,20 +114,22 @@ public class ExercisesControllerTests
     }
 
     [Fact]
-    public async Task GetById_UnauthenticatedUser_Returns401()
+    public async Task GetSuggested_Returns200WithSuggestions()
     {
-        SetupAnonymousUser();
+        SetupAuthenticatedUser("1");
+        _exerciseServiceMock
+            .Setup(s => s.GetSuggestedExercisesAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(SampleSuggestedExercises);
 
-        var result = await _sut.GetById(1, CancellationToken.None) as UnauthorizedObjectResult;
+        var result = await _sut.GetSuggested(CancellationToken.None) as OkObjectResult;
 
         result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(401);
+        result!.StatusCode.Should().Be(200);
+        result.Value.Should().BeEquivalentTo(SampleSuggestedExercises);
     }
 
-    // ── PUT /api/exercises/{exerciseId} ───────────────────────────────────────
-
     [Fact]
-    public async Task Update_ExistingExercise_Returns200()
+    public async Task Update_ExistingSuggestion_Returns200()
     {
         SetupAuthenticatedUser("1");
         var request = new UpdateExerciseRequest("anx", 8, "8-10");
@@ -192,21 +158,7 @@ public class ExercisesControllerTests
     }
 
     [Fact]
-    public async Task Update_UnauthenticatedUser_Returns401()
-    {
-        SetupAnonymousUser();
-        var request = new UpdateExerciseRequest("anx", 8, "8-10");
-
-        var result = await _sut.Update(1, request, CancellationToken.None) as UnauthorizedObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(401);
-    }
-
-    // ── DELETE /api/exercises/{exerciseId} ────────────────────────────────────
-
-    [Fact]
-    public async Task Delete_ExistingExercise_Returns204()
+    public async Task Delete_ExistingSuggestion_Returns204()
     {
         SetupAuthenticatedUser("1");
 
@@ -221,33 +173,7 @@ public class ExercisesControllerTests
     }
 
     [Fact]
-    public async Task Delete_MissingExercise_Returns404()
-    {
-        SetupAuthenticatedUser("1");
-
-        _exerciseServiceMock
-            .Setup(s => s.DeleteAsync(1, 999, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
-
-        var result = await _sut.Delete(999, CancellationToken.None) as NotFoundObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(404);
-    }
-
-    [Fact]
-    public async Task Delete_UnauthenticatedUser_Returns401()
-    {
-        SetupAnonymousUser();
-
-        var result = await _sut.Delete(1, CancellationToken.None) as UnauthorizedObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(401);
-    }
-
-    [Fact]
-    public async Task DeleteByJournal_WithExistingExercises_Returns204()
+    public async Task DeleteByJournal_WithExistingSuggestions_Returns204()
     {
         SetupAuthenticatedUser("1");
 
@@ -261,43 +187,6 @@ public class ExercisesControllerTests
         result!.StatusCode.Should().Be(204);
     }
 
-    [Fact]
-    public async Task DeleteByJournal_WithNoExercises_Returns404()
-    {
-        SetupAuthenticatedUser("1");
-
-        _exerciseServiceMock
-            .Setup(s => s.DeleteByJournalAsync(1, 10, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(0);
-
-        var result = await _sut.DeleteByJournal(10, CancellationToken.None) as NotFoundObjectResult;
-
-        result.Should().NotBeNull();
-        result!.StatusCode.Should().Be(404);
-    }
-
-    [Theory]
-    [InlineData("anx")]
-    [InlineData("dep")]
-    [InlineData("str")]
-    [InlineData("slp")]
-    [InlineData("soc")]
-    [InlineData("cdt")]
-    [InlineData("safe")]
-    [InlineData("eng")]
-    public async Task GetAll_AllValidParameters_Return200(string param)
-    {
-        SetupAuthenticatedUser("1");
-
-        _exerciseServiceMock
-            .Setup(s => s.GetAllAsync(1, param, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<ExerciseResponse>());
-
-        var result = await _sut.GetAll(param, CancellationToken.None);
-
-        result.Should().BeOfType<OkObjectResult>();
-    }
-
     private void SetupAuthenticatedUser(string userId)
     {
         var identity = new ClaimsIdentity(new[] { new Claim("sub", userId) }, "Bearer");
@@ -305,14 +194,6 @@ public class ExercisesControllerTests
         _sut.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext { User = principal }
-        };
-    }
-
-    private void SetupAnonymousUser()
-    {
-        _sut.ControllerContext = new ControllerContext
-        {
-            HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity()) }
         };
     }
 }

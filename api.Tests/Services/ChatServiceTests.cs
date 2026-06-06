@@ -72,9 +72,10 @@ public class ChatServiceTests
         await db.SaveChangesAsync();
 
         var service = new ChatService(db, new StubAiService(), NullLogger<ChatService>.Instance);
-        var success = await service.SummarizeChatAsync(chat.Id, CancellationToken.None);
+        var result = await service.SummarizeChatAsync(chat.Id, 4, CancellationToken.None);
 
-        success.Should().BeTrue();
+        result.Should().NotBeNull();
+        result!.UpdatedMemory.Should().Be("summary text");
         var stored = await db.Chats.FindAsync(chat.Id);
         stored!.Summary.Should().Be("summary text");
         stored.UserMemory.Should().Be("summary text");
@@ -98,6 +99,14 @@ public class ChatServiceTests
             FirstName = "Test",
             LastName = "User",
             PasswordHash = "hash"
+        });
+        db.Exercises.Add(new Exercise
+        {
+            ExternalId = "EX_ANX_01",
+            Slug = "ex-anx-01",
+            Name = "Anxiety Exercise 1",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
         });
         db.SaveChanges();
     }
@@ -140,12 +149,14 @@ public class ChatServiceTests
                 null));
         }
 
-        public Task<string> SummarizeChatAsync(
+        public Task<ChatSummarizeResponse> SummarizeChatAsync(
             List<ChatMessage> messages,
             string? previousSummary,
             ChatSummarizeUserProfile userProfile,
             Dictionary<string, int> finalScores,
             CancellationToken cancellationToken = default)
-            => Task.FromResult("summary text");
+            => Task.FromResult(new ChatSummarizeResponse(
+                "summary text",
+                [new MentoraSuggestedExercise("EX_ANX_01", "ANX", 3, "1-5")]));
     }
 }

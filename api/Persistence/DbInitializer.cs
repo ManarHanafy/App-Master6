@@ -3,6 +3,7 @@ using api.Authorization;
 using api.Entities;
 using api.Persistence.Seeds;
 using System.Text.Json;
+using Microsoft.Extensions.Hosting;
 
 namespace api.Persistence;
 
@@ -21,6 +22,10 @@ public static class DbInitializer
         await db.Database.MigrateAsync();
         await SeedAdminUserAsync(db, configuration, logger);
         await SeedOnboardingQuestionsAsync(db, logger);
+        var hostEnvironment = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
+        var configuredExercisePath = configuration["Exercises:SourcePath"];
+        var exerciseSourcePath = ResolveExerciseSourcePath(hostEnvironment.ContentRootPath, configuredExercisePath);
+        await ExerciseCatalogSyncService.SyncAsync(db, exerciseSourcePath, logger);
         logger.LogInformation("✓ Database ready.");
     }
 
@@ -170,5 +175,22 @@ public static class DbInitializer
         db.OnboardingQuestions.AddRange(questions);
         await db.SaveChangesAsync();
         logger.LogInformation("Seeded {Count} onboarding questions.", questions.Count);
+    }
+
+    private static string ResolveExerciseSourcePath(string contentRootPath, string? configuredPath)
+    {
+        if (!string.IsNullOrWhiteSpace(configuredPath))
+        {
+            if (Path.IsPathRooted(configuredPath))
+                return configuredPath;
+
+            return Path.GetFullPath(Path.Combine(contentRootPath, configuredPath));
+        }
+
+        var directPath = Path.Combine(contentRootPath, "EXX.json");
+        if (File.Exists(directPath))
+            return directPath;
+
+        return Path.GetFullPath(Path.Combine(contentRootPath, "..", "EXX.json"));
     }
 }

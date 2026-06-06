@@ -83,6 +83,7 @@ public class ChatService(
             .FirstOrDefaultAsync(cancellationToken);
         var suggestedExercises = await db.SuggestedExercises
             .Where(se => se.UserId == userId)
+            .Where(se => se.ExerciseId != null)
             .OrderByDescending(se => se.Id)
             .Take(5)
             .Select(se => new MentoraSuggestedExercise(se.ExerciseCode, se.Parameter, se.Score, se.ScoreRange))
@@ -334,17 +335,49 @@ public class ChatService(
         if (existingExercises.Count > 0)
             db.SuggestedExercises.RemoveRange(existingExercises);
 
-        var mappedExercises = summary.SuggestedExercises
-            .Select(ex => new SuggestedExercise
+        var suggestionKeys = summary.SuggestedExercises
+            .Where(ex => !string.IsNullOrWhiteSpace(ex.Id))
+            .Select(ex => ex.Id.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var knownExercises = await db.Exercises
+            .AsNoTracking()
+            .Where(e => e.IsActive)
+            .Where(e => suggestionKeys.Contains(e.ExternalId) || suggestionKeys.Contains(e.Slug) || suggestionKeys.Contains(e.Name))
+            .ToListAsync(cancellationToken);
+
+        var byExternalId = knownExercises
+            .Where(e => !string.IsNullOrWhiteSpace(e.ExternalId))
+            .ToDictionary(e => e.ExternalId, StringComparer.OrdinalIgnoreCase);
+        var bySlug = knownExercises
+            .Where(e => !string.IsNullOrWhiteSpace(e.Slug))
+            .ToDictionary(e => e.Slug, StringComparer.OrdinalIgnoreCase);
+        var byName = knownExercises
+            .Where(e => !string.IsNullOrWhiteSpace(e.Name))
+            .ToDictionary(e => e.Name, StringComparer.OrdinalIgnoreCase);
+
+        var mappedExercises = new List<SuggestedExercise>();
+        foreach (var suggestion in summary.SuggestedExercises.Where(ex => !string.IsNullOrWhiteSpace(ex.Id)))
+        {
+            var candidate = suggestion.Id.Trim();
+            if (!TryResolveExercise(byExternalId, bySlug, byName, candidate, out var exercise))
+            {
+                logger.LogWarning("Skipping unknown chat suggested exercise '{ExerciseCode}' for user {UserId}.", candidate, userId);
+                continue;
+            }
+
+            mappedExercises.Add(new SuggestedExercise
             {
                 UserId = userId,
                 JournalEntryId = null,
-                ExerciseCode = ex.Id.Trim(),
-                Parameter = ex.Parameter.Trim().ToUpperInvariant(),
-                Score = ex.Score,
-                ScoreRange = ex.ScoreRange.Trim()
-            })
-            .ToList();
+                ExerciseId = exercise.Id,
+                ExerciseCode = exercise.ExternalId,
+                Parameter = suggestion.Parameter.Trim().ToUpperInvariant(),
+                Score = suggestion.Score,
+                ScoreRange = suggestion.ScoreRange.Trim(),
+                Reason = BuildReason(exercise, suggestion.Parameter)
+            });
+        }
 
         if (mappedExercises.Count > 0)
             db.SuggestedExercises.AddRange(mappedExercises);
@@ -353,9 +386,13 @@ public class ChatService(
             summary.UpdatedMemory,
             mappedExercises.Select(ex => new SuggestedExerciseResponse(
                 ex.ExerciseCode,
+                ex.ExerciseCode,
+                ex.ExerciseId,
+                ex.Exercise?.Name,
                 ex.Parameter,
                 ex.Score,
-                ex.ScoreRange)).ToList());
+                ex.ScoreRange,
+                ex.Reason)).ToList());
     }
 
     private async Task<(ChatSummarizeUserProfile profile, Dictionary<string, int> finalScores)> GetSummaryContextAsync(
@@ -432,5 +469,33 @@ public class ChatService(
     {
         var firstLast = $"{user.FirstName} {user.LastName}".Trim();
         return string.IsNullOrWhiteSpace(firstLast) ? user.Username : firstLast;
+    }
+
+    private static bool TryResolveExercise(
+        IReadOnlyDictionary<string, Exercise> byExternalId,
+        IReadOnlyDictionary<string, Exercise> bySlug,
+        IReadOnlyDictionary<string, Exercise> byName,
+        string candidate,
+        out Exercise exercise)
+    {
+        if (byExternalId.TryGetValue(candidate, out exercise!))
+            return true;
+        if (bySlug.TryGetValue(candidate, out exercise!))
+            return true;
+        if (byName.TryGetValue(candidate, out exercise!))
+            return true;
+
+        exercise = null!;
+        return false;
+    }
+
+    private static string BuildReason(Exercise exercise, string parameter)
+    {
+        if (!string.IsNullOrWhiteSpace(exercise.ShortDescription))
+            return exercise.ShortDescription!;
+
+        return string.IsNullOrWhiteSpace(parameter)
+            ? "Recommended from chat context."
+            : $"Recommended for {parameter.Trim().ToUpperInvariant()} support.";
     }
 }

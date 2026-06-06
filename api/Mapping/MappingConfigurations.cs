@@ -27,9 +27,12 @@ public class MappingConfigurations : IRegister
         // SuggestedExercise → SuggestedExerciseResponse
         config.NewConfig<SuggestedExercise, SuggestedExerciseResponse>()
             .Map(dest => dest.Id,           src => src.ExerciseCode)
+            .Map(dest => dest.ExerciseId,   src => src.ExerciseId)
+            .Map(dest => dest.Name,         src => src.Exercise != null ? src.Exercise.Name : null)
             .Map(dest => dest.Parameter,    src => src.Parameter)
             .Map(dest => dest.Score,        src => src.Score)
-            .Map(dest => dest.ScoreRange,   src => src.ScoreRange);
+            .Map(dest => dest.ScoreRange,   src => src.ScoreRange)
+            .Map(dest => dest.Reason,       src => src.Reason);
 
         // SuggestedExercise → ExerciseResponse
         config.NewConfig<SuggestedExercise, ExerciseResponse>()

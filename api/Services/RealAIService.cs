@@ -6,7 +6,7 @@ namespace api.Services;
 
 /// <summary>
 /// HTTP implementation of <see cref="IAIService"/> that calls the Mentora AI API.
-/// Endpoint: POST https://mentorra.pythonanywhere.com/analyze
+/// Endpoint: POST https://mentorafinal.pythonanywhere.com/analyze
 /// </summary>
 public class RealAIService(HttpClient httpClient, ILogger<RealAIService> logger) : IAIService
 {

@@ -290,7 +290,7 @@ public static class DependencyInjection
 
     private static IServiceCollection AddAIHttpClient(this IServiceCollection services, IConfiguration configuration)
     {
-        var baseUrl = configuration["MentoraAI:BaseUrl"] ?? "https://mentorra.pythonanywhere.com";
+        var baseUrl = configuration["MentoraAI:BaseUrl"] ?? "https://mentorafinal.pythonanywhere.com";
         var timeoutSeconds = configuration.GetValue<int>("MentoraAI:TimeoutSeconds", 30);
 
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri))

@@ -55,7 +55,7 @@ public class JournalService(
             await db.SaveChangesAsync(cancellationToken);
             logger.LogInformation("SaveChanges end: insert journal. JournalId={JournalId}", entry.Id);
 
-            PersistAnalysis(entry.Id, userId, analysis.Response);
+            var persistedSuggestions = await PersistAnalysisAsync(entry.Id, userId, analysis.Response, cancellationToken);
             snapshot.UpdateFromDictionary(analysis.Response.NewScores.ToDictionary(kv => kv.Key.ToLowerInvariant(), kv => kv.Value));
             snapshot.LatestJournalEntryId = entry.Id;
 
@@ -68,7 +68,7 @@ public class JournalService(
             InvalidateCaches(userId);
             cache.Remove($"journals:{entry.Id}");
             logger.LogInformation("Transaction committed for journal submit. JournalId={JournalId}", entry.Id);
-            return ToJournalResponse(analysis.Response);
+            return ToJournalResponse(analysis.Response, persistedSuggestions);
         }
         catch (Exception ex)
         {
@@ -132,6 +132,7 @@ public class JournalService(
                         .ThenInclude(m => m.Details)
                     .Include(e => e.Score)
                     .Include(e => e.SuggestedExercises)
+                        .ThenInclude(se => se.Exercise)
                     .FirstOrDefaultAsync(e => e.Id == journalEntryId, cancellationToken);
 
                 if (entry is null)
@@ -150,7 +151,7 @@ public class JournalService(
                         throw new InvalidOperationException("Stored AI response is empty.");
 
                     ValidateAnalysisResponse(response);
-                    return ToJournalResponse(response);
+                    return ToJournalResponse(response, entry.SuggestedExercises.ToList());
                 }
                 catch (Exception ex) when (ex is JsonException or InvalidOperationException)
                 {
@@ -170,6 +171,7 @@ public class JournalService(
                 .ThenInclude(m => m.Details)
             .Include(e => e.Score)
             .Include(e => e.SuggestedExercises)
+                .ThenInclude(se => se.Exercise)
             .FirstOrDefaultAsync(e => e.Id == journalEntryId, cancellationToken);
 
         if (entry is null)
@@ -206,7 +208,7 @@ public class JournalService(
             if (entry.Score is not null)
                 db.JournalScores.Remove(entry.Score);
 
-            PersistAnalysis(entry.Id, entry.UserId, analysis.Response);
+            var persistedSuggestions = await PersistAnalysisAsync(entry.Id, entry.UserId, analysis.Response, cancellationToken);
             snapshot.UpdateFromDictionary(analysis.Response.NewScores.ToDictionary(kv => kv.Key.ToLowerInvariant(), kv => kv.Value));
             snapshot.LatestJournalEntryId = entry.Id;
 
@@ -219,7 +221,7 @@ public class JournalService(
             InvalidateCaches(entry.UserId);
             cache.Remove($"journals:{journalEntryId}");
             logger.LogInformation("Transaction committed for journal update. JournalId={JournalId}", journalEntryId);
-            return ToJournalResponse(analysis.Response);
+            return ToJournalResponse(analysis.Response, persistedSuggestions);
         }
         catch (Exception ex)
         {
@@ -250,7 +252,11 @@ public class JournalService(
         cache.RemoveMany($"users:{userId}:parameters", $"stats:{userId}", $"journals:{userId}:history");
     }
 
-    private void PersistAnalysis(int journalId, int userId, MentoraAnalyzeResponse response)
+    private async Task<List<SuggestedExercise>> PersistAnalysisAsync(
+        int journalId,
+        int userId,
+        MentoraAnalyzeResponse response,
+        CancellationToken cancellationToken)
     {
         var scores = response.NewScores.ToDictionary(kv => kv.Key.ToUpperInvariant(), kv => kv.Value, StringComparer.OrdinalIgnoreCase);
         db.JournalScores.Add(new JournalScore
@@ -298,41 +304,102 @@ public class JournalService(
         }
 
         var normalizedSuggestions = response.SuggestedExercises
-            .GroupBy(s => s.Id, StringComparer.OrdinalIgnoreCase)
+            .Where(s => !string.IsNullOrWhiteSpace(s.Id))
+            .GroupBy(s => s.Id.Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(g => g.First())
             .ToList();
 
+        var candidateKeys = normalizedSuggestions
+            .Select(s => s.Id.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var knownExercises = await db.Exercises
+            .AsNoTracking()
+            .Where(e => e.IsActive)
+            .Where(e => candidateKeys.Contains(e.ExternalId) || candidateKeys.Contains(e.Slug) || candidateKeys.Contains(e.Name))
+            .ToListAsync(cancellationToken);
+
+        var knownByExternalId = knownExercises
+            .Where(e => !string.IsNullOrWhiteSpace(e.ExternalId))
+            .ToDictionary(e => e.ExternalId, StringComparer.OrdinalIgnoreCase);
+        var byExternalId = knownByExternalId;
+        var bySlug = knownExercises
+            .Where(e => !string.IsNullOrWhiteSpace(e.Slug))
+            .ToDictionary(e => e.Slug, StringComparer.OrdinalIgnoreCase);
+        var byName = knownExercises
+            .Where(e => !string.IsNullOrWhiteSpace(e.Name))
+            .ToDictionary(e => e.Name, StringComparer.OrdinalIgnoreCase);
+        var existingSuggestions = await db.SuggestedExercises
+            .Where(se => se.UserId == userId)
+            .ToListAsync(cancellationToken);
+
+        var existingByExerciseId = existingSuggestions
+            .Where(se => se.ExerciseId is not null)
+            .GroupBy(se => se.ExerciseId!.Value)
+            .ToDictionary(g => g.Key, g => g.First());
+        var existingByCode = existingSuggestions
+            .Where(se => !string.IsNullOrWhiteSpace(se.ExerciseCode))
+            .GroupBy(se => se.ExerciseCode)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
+        var persisted = new List<SuggestedExercise>();
         foreach (var suggestion in normalizedSuggestions)
         {
-            if (string.IsNullOrWhiteSpace(suggestion.Id))
-                continue;
-
             var exerciseCode = suggestion.Id.Trim();
-            var parameter = suggestion.Parameter?.Trim().ToLowerInvariant() ?? string.Empty;
-            var scoreRange = suggestion.ScoreRange?.Trim() ?? string.Empty;
-
-            var existingSuggestion = db.SuggestedExercises
-                .FirstOrDefault(se => se.UserId == userId && se.ExerciseCode == exerciseCode);
-
-            if (existingSuggestion is null)
+            if (!TryResolveExercise(byExternalId, bySlug, byName, exerciseCode, out var exercise))
             {
-                db.SuggestedExercises.Add(new SuggestedExercise
-                {
-                    UserId = userId,
-                    JournalEntryId = journalId,
-                    ExerciseCode = exerciseCode,
-                    Parameter = parameter,
-                    Score = suggestion.Score,
-                    ScoreRange = scoreRange
-                });
+                logger.LogWarning("Skipping unknown AI exercise recommendation '{ExerciseCode}' for user {UserId}.", exerciseCode, userId);
                 continue;
             }
 
-            existingSuggestion.JournalEntryId = journalId;
-            existingSuggestion.Parameter = parameter;
-            existingSuggestion.Score = suggestion.Score;
-            existingSuggestion.ScoreRange = scoreRange;
+            var parameter = suggestion.Parameter?.Trim().ToLowerInvariant() ?? string.Empty;
+            var scoreRange = suggestion.ScoreRange?.Trim() ?? string.Empty;
+
+            if (existingByExerciseId.TryGetValue(exercise.Id, out var existingById))
+            {
+                existingById.JournalEntryId = journalId;
+                existingById.ExerciseId = exercise.Id;
+                existingById.ExerciseCode = exercise.ExternalId;
+                existingById.Parameter = parameter;
+                existingById.Score = suggestion.Score;
+                existingById.ScoreRange = scoreRange;
+                existingById.Reason = BuildReason(exercise, parameter);
+                persisted.Add(existingById);
+                continue;
+            }
+
+            if (existingByCode.TryGetValue(exerciseCode, out var existingByLegacyCode))
+            {
+                existingByLegacyCode.JournalEntryId = journalId;
+                existingByLegacyCode.ExerciseId = exercise.Id;
+                existingByLegacyCode.ExerciseCode = exercise.ExternalId;
+                existingByLegacyCode.Parameter = parameter;
+                existingByLegacyCode.Score = suggestion.Score;
+                existingByLegacyCode.ScoreRange = scoreRange;
+                existingByLegacyCode.Reason = BuildReason(exercise, parameter);
+                persisted.Add(existingByLegacyCode);
+                continue;
+            }
+
+            var created = new SuggestedExercise
+            {
+                UserId = userId,
+                JournalEntryId = journalId,
+                ExerciseId = exercise.Id,
+                ExerciseCode = exercise.ExternalId,
+                Parameter = parameter,
+                Score = suggestion.Score,
+                ScoreRange = scoreRange,
+                Reason = BuildReason(exercise, parameter)
+            };
+
+            db.SuggestedExercises.Add(created);
+            persisted.Add(created);
+            existingByExerciseId[exercise.Id] = created;
+            existingByCode[created.ExerciseCode] = created;
         }
+
+        return persisted;
     }
 
     private async Task<UserParameterSnapshot> LoadOrCreateUserSnapshotAsync(int userId, CancellationToken ct)
@@ -370,7 +437,7 @@ public class JournalService(
             throw new InvalidOperationException("AI response must include all 8 parameter keys in deltas and new_scores.");
     }
 
-    private static JournalResponse ToJournalResponse(MentoraAnalyzeResponse response) =>
+    private static JournalResponse ToJournalResponse(MentoraAnalyzeResponse response, List<SuggestedExercise> persistedSuggestions) =>
         new(
             response.MatchedItems
                 .Select(group => new MatchedItemResponse(
@@ -385,12 +452,44 @@ public class JournalService(
             response.NewScores,
             response.Tags,
             response.RiskLevel,
-            response.SuggestedExercises
+            persistedSuggestions
                 .Select(ex => new SuggestedExerciseResponse(
-                    ex.Id,
+                    ex.ExerciseCode,
+                    ex.ExerciseCode,
+                    ex.ExerciseId,
+                    ex.Exercise?.Name,
                     ex.Parameter,
                     ex.Score,
-                    ex.ScoreRange))
+                    ex.ScoreRange,
+                    ex.Reason))
                 .ToList());
+
+    private static bool TryResolveExercise(
+        IReadOnlyDictionary<string, Exercise> byExternalId,
+        IReadOnlyDictionary<string, Exercise> bySlug,
+        IReadOnlyDictionary<string, Exercise> byName,
+        string candidate,
+        out Exercise exercise)
+    {
+        if (byExternalId.TryGetValue(candidate, out exercise!))
+            return true;
+        if (bySlug.TryGetValue(candidate, out exercise!))
+            return true;
+        if (byName.TryGetValue(candidate, out exercise!))
+            return true;
+
+        exercise = null!;
+        return false;
+    }
+
+    private static string BuildReason(Exercise exercise, string parameter)
+    {
+        if (!string.IsNullOrWhiteSpace(exercise.ShortDescription))
+            return exercise.ShortDescription!;
+
+        return string.IsNullOrWhiteSpace(parameter)
+            ? "Recommended based on your latest analysis."
+            : $"Recommended for {parameter.ToUpperInvariant()} support.";
+    }
 
 }

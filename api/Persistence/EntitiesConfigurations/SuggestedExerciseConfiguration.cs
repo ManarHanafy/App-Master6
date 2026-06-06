@@ -12,10 +12,13 @@ public class SuggestedExerciseConfiguration : IEntityTypeConfiguration<Suggested
         builder.Property(se => se.Id).ValueGeneratedOnAdd();
         builder.Property(se => se.UserId).IsRequired();
         builder.Property(se => se.JournalEntryId).IsRequired(false);
+        builder.Property(se => se.ExerciseId).IsRequired(false);
         builder.Property(se => se.ExerciseCode).IsRequired().HasMaxLength(50);
         builder.Property(se => se.Parameter).IsRequired().HasMaxLength(10);
         builder.Property(se => se.ScoreRange).IsRequired().HasMaxLength(20);
+        builder.Property(se => se.Reason).HasMaxLength(1000);
         builder.HasIndex(se => new { se.UserId, se.ExerciseCode }).IsUnique();
+        builder.HasIndex(se => new { se.UserId, se.ExerciseId }).IsUnique().HasFilter("[ExerciseId] IS NOT NULL");
         builder.HasIndex(se => se.JournalEntryId);
 
         builder.HasOne(se => se.User)
@@ -26,6 +29,11 @@ public class SuggestedExerciseConfiguration : IEntityTypeConfiguration<Suggested
         builder.HasOne(se => se.JournalEntry)
                .WithMany(j => j.SuggestedExercises)
                .HasForeignKey(se => se.JournalEntryId)
+               .OnDelete(DeleteBehavior.SetNull);
+
+        builder.HasOne(se => se.Exercise)
+               .WithMany()
+               .HasForeignKey(se => se.ExerciseId)
                .OnDelete(DeleteBehavior.SetNull);
     }
 }

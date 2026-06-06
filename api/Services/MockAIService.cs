@@ -44,14 +44,14 @@ public class MockAIService : IAIService
     // Mock exercise codes mirroring the AI API format (e.g. EX_ANX_01)
     private static readonly Dictionary<string, (string exerciseCode, string scoreRange)[]> _exerciseMap = new()
     {
-        { "anx",  [("EX_ANX_01", "1-9"),  ("EX_ANX_02", "10-15"), ("EX_ANX_01", "16-20")] },
-        { "dep",  [("EX_DEP_01", "1-9"),  ("EX_DEP_02", "10-15"), ("EX_DEP_01", "16-20")] },
-        { "str",  [("EX_STR_01", "1-9"),  ("EX_STR_02", "10-15"), ("EX_STR_01", "16-20")] },
-        { "slp",  [("EX_SLP_01", "1-7"),  ("EX_SLP_01", "8-20")]                          },
-        { "soc",  [("EX_SOC_01", "1-9"),  ("EX_SOC_01", "10-20")]                         },
-        { "cdt",  [("EX_CDT_01", "1-9"),  ("EX_CDT_01", "10-20")]                         },
-        { "safe", [("EX_SAFE_01", "1-3"), ("EX_SAFE_01", "4-20")]                          },
-        { "eng",  [("EX_ENG_01", "0-7"),  ("EX_ENG_01", "0-4")]                            },
+        { "anx",  [("Box_Breathing_3min", "1-9"), ("Worry_Scheduling_15min", "10-15"), ("Panic_Response_Steps", "16-21")] },
+        { "dep",  [("Behavioral_Activation_Plan", "1-9"), ("Behavioral_Activation_Micro_Steps", "10-15"), ("Behavioral_Activation_Scheduled", "16-21")] },
+        { "str",  [("Simple_Breathing_1xDay", "1-9"), ("Stress_Log_Tracking", "10-15"), ("Crisis_Task_List", "16-21")] },
+        { "slp",  [("Sleep_Hygiene_Basics", "1-7"), ("Sleep_Schedule_Builder", "8-21")] },
+        { "soc",  [("Social_Activity_Weekly", "1-9"), ("Connect_With_One_Person", "10-21")] },
+        { "cdt",  [("Thought_Record_Basics", "1-9"), ("CBT_Thought_Record_Daily", "10-21")] },
+        { "safe", [("No_Crisis_Action", "1-3"), ("Safety_Plan_Building", "4-21")] },
+        { "eng",  [("One_Exercise_Today", "0-7"), ("Streak_Goal_3_Days", "0-4")] },
     };
 
     public Task<AIServiceResult> AnalyseAsync(string journalText, Dictionary<string, int> currentScores, CancellationToken cancellationToken = default)

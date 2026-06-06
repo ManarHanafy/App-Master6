@@ -215,151 +215,135 @@ namespace api.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApplicableParameters")
+                    b.Property<string>("Benefits")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Difficulty")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int>("DurationMinutes")
+                    b.Property<int?>("Calories")
                         .HasColumnType("int");
 
-                    b.Property<string>("ExerciseType")
-                        .IsRequired()
+                    b.Property<string>("Category")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("Difficulty")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Instructions")
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Equipment")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ExternalId")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("FullDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Images")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Instructions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Intensity")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsFeatured")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsPremium")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ShortDescription")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Steps")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tags")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TargetMuscles")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Tips")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("VideoUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Warnings")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Exercises");
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            ApplicableParameters = "ANX,DEP,CDT",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Record and challenge negative thoughts using cognitive behavioural therapy.",
-                            Difficulty = "intermediate",
-                            DurationMinutes = 15,
-                            ExerciseType = "CBT",
-                            Instructions = "Write the automatic thought. Rate belief (0–100%). List evidence for/against. Write a balanced thought. Re-rate belief.",
-                            IsActive = true,
-                            Name = "CBT Thought Record"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            ApplicableParameters = "ANX,STR",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Calm the nervous system with a 4-4-4-4 breathing pattern.",
-                            Difficulty = "beginner",
-                            DurationMinutes = 5,
-                            ExerciseType = "Breathing",
-                            Instructions = "Inhale 4 counts → hold 4 → exhale 4 → hold 4. Repeat 4 cycles.",
-                            IsActive = true,
-                            Name = "Box Breathing"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            ApplicableParameters = "SLP,ANX",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Improve sleep quality with evidence-based pre-sleep practices.",
-                            Difficulty = "beginner",
-                            DurationMinutes = 10,
-                            ExerciseType = "Sleep",
-                            Instructions = "No screens 1 hr before bed. Cool dark room. Fixed sleep/wake time. No caffeine after noon.",
-                            IsActive = true,
-                            Name = "Sleep Hygiene Checklist"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            ApplicableParameters = "DEP,ENG",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Overcome low mood through structured enjoyable activity scheduling.",
-                            Difficulty = "beginner",
-                            DurationMinutes = 20,
-                            ExerciseType = "Behavioral",
-                            Instructions = "List 5 activities you used to enjoy. Schedule one for today. Note mood before and after.",
-                            IsActive = true,
-                            Name = "Behavioural Activation"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            ApplicableParameters = "STR,ANX,SLP",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Reduce tension by systematically tensing and releasing muscle groups.",
-                            Difficulty = "beginner",
-                            DurationMinutes = 15,
-                            ExerciseType = "Relaxation",
-                            Instructions = "Start from feet — tense each group for 5 s then release. Work up to the face.",
-                            IsActive = true,
-                            Name = "Progressive Muscle Relaxation"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            ApplicableParameters = "SOC",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Combat isolation with a small, low-pressure social connection.",
-                            Difficulty = "beginner",
-                            DurationMinutes = 10,
-                            ExerciseType = "Social",
-                            Instructions = "Send one message to someone you trust. No expectation of a reply needed.",
-                            IsActive = true,
-                            Name = "Social Connection Task"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            ApplicableParameters = "SAFE",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Create a personal crisis plan with coping strategies and support contacts.",
-                            Difficulty = "intermediate",
-                            DurationMinutes = 30,
-                            ExerciseType = "Safety",
-                            Instructions = "List warning signs → coping strategies → trusted contacts → professional services. Review with a clinician.",
-                            IsActive = true,
-                            Name = "Safety Planning"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            ApplicableParameters = "ENG,DEP",
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Description = "Boost engagement by recording three good things each day.",
-                            Difficulty = "beginner",
-                            DurationMinutes = 5,
-                            ExerciseType = "Mindfulness",
-                            Instructions = "Each evening write three things that went well today and why they happened.",
-                            IsActive = true,
-                            Name = "Gratitude Journaling"
-                        });
+                    b.HasIndex("Name");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive", "Category", "Difficulty");
+
+                    b.ToTable("Exercises");
                 });
 
             modelBuilder.Entity("api.Entities.JournalEntry", b =>
@@ -755,6 +739,9 @@ namespace api.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int?>("ExerciseId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("JournalEntryId")
                         .HasColumnType("int");
 
@@ -762,6 +749,10 @@ namespace api.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<int>("Score")
                         .HasColumnType("int");
@@ -776,10 +767,16 @@ namespace api.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ExerciseId");
+
                     b.HasIndex("JournalEntryId");
 
                     b.HasIndex("UserId", "ExerciseCode")
                         .IsUnique();
+
+                    b.HasIndex("UserId", "ExerciseId")
+                        .IsUnique()
+                        .HasFilter("[ExerciseId] IS NOT NULL");
 
                     b.ToTable("SuggestedExercises");
                 });
@@ -1284,6 +1281,11 @@ namespace api.Persistence.Migrations
 
             modelBuilder.Entity("api.Entities.SuggestedExercise", b =>
                 {
+                    b.HasOne("api.Entities.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("api.Entities.JournalEntry", "JournalEntry")
                         .WithMany("SuggestedExercises")
                         .HasForeignKey("JournalEntryId")
@@ -1294,6 +1296,8 @@ namespace api.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("Exercise");
 
                     b.Navigation("JournalEntry");
 

@@ -6,6 +6,7 @@ public class SuggestedExercise
     public int Id { get; set; }
     public int UserId { get; set; }
     public int? JournalEntryId { get; set; }
+    public int? ExerciseId { get; set; }
 
     /// <summary>Exercise code returned by the AI, e.g. "EX_ANX_01"</summary>
     public string ExerciseCode { get; set; } = string.Empty;
@@ -18,8 +19,10 @@ public class SuggestedExercise
 
     /// <summary>Score range associated with this recommendation, e.g., "1–5"</summary>
     public string ScoreRange { get; set; } = string.Empty;
+    public string? Reason { get; set; }
 
     // Navigation properties
     public User? User { get; set; }
     public JournalEntry? JournalEntry { get; set; }
+    public Exercise? Exercise { get; set; }
 }

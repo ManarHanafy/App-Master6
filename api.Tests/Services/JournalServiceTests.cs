@@ -24,9 +24,13 @@ public class JournalServiceTests
 
         var result = await service.SubmitAsync(1, new SubmitJournalRequest("I feel anxious."), CancellationToken.None);
 
-        result.Should().BeEquivalentTo(ToJournalResponse(response));
-        db.SuggestedExercises.Count().Should().Be(2);
-        db.SuggestedExercises.Select(x => x.ExerciseCode).Should().ContainInOrder("EX_ANX_01", "EX_ANX_01");
+        result.RiskLevel.Should().Be(response.RiskLevel);
+        result.Tags.Should().BeEquivalentTo(response.Tags);
+        result.SuggestedExercises.Should().HaveCount(1);
+        result.SuggestedExercises[0].Id.Should().Be("EX_ANX_01");
+        result.SuggestedExercises[0].ExerciseId.Should().NotBeNull();
+        db.SuggestedExercises.Count().Should().Be(1);
+        db.SuggestedExercises.Select(x => x.ExerciseCode).Should().ContainSingle().Which.Should().Be("EX_ANX_01");
         (await db.JournalScores.CountAsync()).Should().Be(1);
     }
 
@@ -80,7 +84,7 @@ public class JournalServiceTests
 
         var journalId = await db.JournalEntries.Select(j => j.Id).SingleAsync();
         var deleteByJournalCount = await exerciseService.DeleteByJournalAsync(4, journalId, CancellationToken.None);
-        deleteByJournalCount.Should().Be(2);
+        deleteByJournalCount.Should().Be(1);
 
         await journalService.DeleteAsync(journalId, CancellationToken.None);
 
@@ -200,18 +204,6 @@ public class JournalServiceTests
         await act.Should().ThrowAsync<InvalidOperationException>();
     }
 
-    private static JournalResponse ToJournalResponse(MentoraAnalyzeResponse response) =>
-        new(
-            response.MatchedItems.Select(g => new api.Contracts.AI.MatchedItemResponse(
-                g.Parameter,
-                g.Items.Select(i => new api.Contracts.AI.MatchedItemEntryResponse(i.Id, i.Intensity03, i.MatchText)).ToList(),
-                g.Reason)).ToList(),
-            response.Deltas,
-            response.NewScores,
-            response.Tags,
-            response.RiskLevel,
-            response.SuggestedExercises.Select(e => new api.Contracts.Exercises.SuggestedExerciseResponse(e.Id, e.Parameter, e.Score, e.ScoreRange)).ToList());
-
     private static ApplicationDbContext CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
@@ -219,6 +211,9 @@ public class JournalServiceTests
             .Options;
         return new ApplicationDbContext(options);
     }
+
+    private static JournalService CreateJournalService(ApplicationDbContext db, IAIService aiService)
+        => new(db, aiService, new PassthroughCache(), NullLogger<JournalService>.Instance);
 
     private static void SeedUserWithSnapshot(ApplicationDbContext db, int userId)
     {
@@ -243,6 +238,17 @@ public class JournalServiceTests
             Safe = 0,
             Eng = 0
         });
+        if (!db.Exercises.Any(e => e.ExternalId == "EX_ANX_01"))
+        {
+            db.Exercises.Add(new Exercise
+            {
+                ExternalId = "EX_ANX_01",
+                Slug = "ex-anx-01",
+                Name = "Anxiety Exercise 1",
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
         db.SaveChanges();
     }
 
@@ -280,6 +286,16 @@ public class JournalServiceTests
             ["SOC"] = 0, ["CDT"] = 0, ["SAFE"] = 0, ["ENG"] = 0
         };
 
+    private sealed class PassthroughCache : IAppCacheService
+    {
+        public Task<T> GetOrCreateAsync<T>(string key, Func<Task<T>> factory, TimeSpan ttl, CancellationToken cancellationToken = default)
+            => factory();
+
+        public void Remove(string key) { }
+
+        public void RemoveMany(params string[] keys) { }
+    }
+
     private sealed class StubAiService(MentoraAnalyzeResponse response) : IAIService
     {
         public Task<AIServiceResult> AnalyseAsync(string journalText, Dictionary<string, int> currentScores, CancellationToken cancellationToken = default)
@@ -298,7 +314,7 @@ public class JournalServiceTests
             List<MentoraSuggestedExercise>? suggestedExercises = null,
             CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
-        public Task<string> SummarizeChatAsync(
+        public Task<ChatSummarizeResponse> SummarizeChatAsync(
             List<ChatMessage> messages,
             string? previousSummary,
             ChatSummarizeUserProfile userProfile,
@@ -329,7 +345,7 @@ public class JournalServiceTests
             List<MentoraSuggestedExercise>? suggestedExercises = null,
             CancellationToken cancellationToken = default) => throw new NotImplementedException();
 
-        public Task<string> SummarizeChatAsync(
+        public Task<ChatSummarizeResponse> SummarizeChatAsync(
             List<ChatMessage> messages,
             string? previousSummary,
             ChatSummarizeUserProfile userProfile,

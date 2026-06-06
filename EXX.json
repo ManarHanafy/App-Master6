@@ -1,0 +1,873 @@
+{
+  "categories": {
+    "Sleep & Restorative Habits": [
+      {
+        "id": "Sleep_Routine_Checklist",
+        "name": "Sleep Routine Checklist",
+        "parameters": ["DEP", "SLP"],
+        "goals": ["Stabilize sleep as depression support", "Build a protective nightly routine"],
+        "score_ranges": {"DEP": "10-14"},
+        "duration_minutes": 0,
+        "frequency": "Every night"
+      },
+      {
+        "id": "Sleep_Hygiene_Checklist",
+        "name": "Sleep Hygiene Checklist",
+        "parameters": ["ANX", "SLP"],
+        "goals": ["Improve anxiety-disrupted sleep", "Build consistent sleep routine"],
+        "score_ranges": {"ANX": "10-14"},
+        "duration_minutes": 0,
+        "frequency": "Every night"
+      },
+      {
+        "id": "Maintain_Sleep_Schedule",
+        "name": "Maintain Sleep Schedule",
+        "parameters": ["SLP"],
+        "goals": ["Protect healthy sleep", "Prevent circadian drift"],
+        "score_ranges": {"SLP": "0-2"},
+        "duration_minutes": 0,
+        "frequency": "Every day"
+      },
+      {
+        "id": "Light_Daily_Movement",
+        "name": "Light Daily Movement",
+        "parameters": ["SLP", "DEP"],
+        "goals": ["Improve sleep quality through physical activity"],
+        "score_ranges": {"SLP": "0-2"},
+        "duration_minutes": 20,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Evening_Routine_Check",
+        "name": "Evening Routine Check",
+        "parameters": ["SLP"],
+        "goals": ["Maintain protective sleep habits", "Prevent gradual sleep degradation"],
+        "score_ranges": {"SLP": "0-2"},
+        "duration_minutes": 5,
+        "frequency": "Every evening"
+      },
+      {
+        "id": "Sleep_Hygiene_Basics",
+        "name": "Sleep Hygiene Basics",
+        "parameters": ["SLP", "ANX"],
+        "goals": ["Build a consistent sleep foundation", "Improve mild sleep problems"],
+        "score_ranges": {"SLP": "3-5"},
+        "duration_minutes": 0,
+        "frequency": "Nightly habits"
+      },
+      {
+        "id": "Screen_Cutoff_Rule",
+        "name": "Screen Cutoff Rule",
+        "parameters": ["SLP"],
+        "goals": ["Protect melatonin production", "Improve sleep onset"],
+        "score_ranges": {"SLP": "3-5"},
+        "duration_minutes": 0,
+        "frequency": "Every night"
+      },
+      {
+        "id": "Morning_Light_Exposure",
+        "name": "Morning Light Exposure",
+        "parameters": ["SLP", "DEP"],
+        "goals": ["Reset circadian rhythm", "Improve sleep quality and mood"],
+        "score_ranges": {"SLP": "3-5"},
+        "duration_minutes": 10,
+        "frequency": "Every morning"
+      },
+      {
+        "id": "Sleep_Schedule_Builder",
+        "name": "Sleep Schedule Builder",
+        "parameters": ["SLP"],
+        "goals": ["Rebuild consistent sleep timing", "Address moderate insomnia"],
+        "score_ranges": {"SLP": "6-8"},
+        "duration_minutes": 10,
+        "frequency": "Daily for 3 weeks"
+      },
+      {
+        "id": "Caffeine_Tracking",
+        "name": "Caffeine Audit & Tracking",
+        "parameters": ["SLP"],
+        "goals": ["Identify caffeine's impact on sleep", "Reduce sleep-disrupting caffeine patterns"],
+        "score_ranges": {"SLP": "6-8"},
+        "duration_minutes": 5,
+        "frequency": "Daily for one week"
+      },
+      {
+        "id": "Pre_Sleep_Wind_Down",
+        "name": "Pre-Sleep Wind-Down Routine",
+        "parameters": ["SLP", "STR"],
+        "goals": ["Signal the brain sleep is coming", "Decompress before bed"],
+        "score_ranges": {"SLP": "6-8"},
+        "duration_minutes": 20,
+        "frequency": "Every night"
+      },
+      {
+        "id": "Sleep_Tracking_Log",
+        "name": "Sleep Tracking Log",
+        "parameters": ["SLP"],
+        "goals": ["Identify sleep disruption patterns", "Enable evidence-based improvement"],
+        "score_ranges": {"SLP": "9-10"},
+        "duration_minutes": 5,
+        "frequency": "Every morning for 2 weeks"
+      },
+      {
+        "id": "Sleep_Recovery_Plan",
+        "name": "Sleep Recovery Plan",
+        "parameters": ["SLP"],
+        "goals": ["Structured recovery from severe insomnia or fatigue"],
+        "score_ranges": {"SLP": "9-10"},
+        "duration_minutes": 15,
+        "frequency": "Design once, implement over 3-4 weeks"
+      },
+      {
+        "id": "Medical_Referral",
+        "name": "Medical Sleep Evaluation",
+        "parameters": ["SLP"],
+        "goals": ["Rule out medical causes of severe sleep problems"],
+        "score_ranges": {"SLP": "9-10"},
+        "duration_minutes": 0,
+        "frequency": "One-time action"
+      }
+    ],
+    "Anxiety & Stress Management": [
+      {
+        "id": "Basic_Breathing_1xDay",
+        "name": "Daily Breathing Reset",
+        "parameters": ["ANX", "STR"],
+        "goals": ["Daily anxiety maintenance", "Build a calming baseline habit"],
+        "score_ranges": {"ANX": "0-4"},
+        "duration_minutes": 3,
+        "frequency": "Once daily"
+      },
+      {
+        "id": "Light_Journaling_3xWeek",
+        "name": "Light Journaling",
+        "parameters": ["ANX", "DEP"],
+        "goals": ["Process worry through writing", "Reduce mental load"],
+        "score_ranges": {"ANX": "0-4"},
+        "duration_minutes": 5,
+        "frequency": "3 times per week"
+      },
+      {
+        "id": "Routine_SelfCare_Checklist",
+        "name": "Daily Self-Care Checklist",
+        "parameters": ["ANX", "ENG"],
+        "goals": ["Protect baseline wellbeing", "Prevent anxiety from building"],
+        "score_ranges": {"ANX": "0-4"},
+        "duration_minutes": 5,
+        "frequency": "Daily review"
+      },
+      {
+        "id": "Box_Breathing_3min",
+        "name": "Box Breathing",
+        "parameters": ["ANX", "STR"],
+        "goals": ["Calm the nervous system quickly", "Reduce anxiety in the moment"],
+        "score_ranges": {"ANX": "5-9", "STR": "5-9"},
+        "duration_minutes": 3,
+        "frequency": "During stress spikes or 1-2x daily"
+      },
+      {
+        "id": "5_Senses_Grounding",
+        "name": "5-4-3-2-1 Grounding",
+        "parameters": ["ANX", "STR"],
+        "goals": ["Stop thought spirals", "Return to the present moment"],
+        "score_ranges": {"ANX": "5-9"},
+        "duration_minutes": 3,
+        "frequency": "During anxiety spikes or as needed"
+      },
+      {
+        "id": "Gradual_Exposure_Steps",
+        "name": "Gradual Exposure Ladder",
+        "parameters": ["ANX"],
+        "goals": ["Reduce avoidance", "Face feared situations step by step"],
+        "score_ranges": {"ANX": "5-9"},
+        "duration_minutes": 20,
+        "frequency": "Weekly planning + daily small exposures"
+      },
+      {
+        "id": "Worry_Scheduling_15min",
+        "name": "Worry Time Scheduling",
+        "parameters": ["ANX"],
+        "goals": ["Contain worry to a defined window", "Reduce all-day anxiety"],
+        "score_ranges": {"ANX": "10-14"},
+        "duration_minutes": 15,
+        "frequency": "Daily at the same time"
+      },
+      {
+        "id": "Panic_Response_Steps",
+        "name": "Panic Response Plan",
+        "parameters": ["ANX"],
+        "goals": ["Manage panic attacks effectively", "Reduce fear of panic"],
+        "score_ranges": {"ANX": "15-21"},
+        "duration_minutes": 5,
+        "frequency": "During panic — have it memorized"
+      },
+      {
+        "id": "Problem_Solving_Worksheet",
+        "name": "Structured Problem Solving",
+        "parameters": ["ANX", "STR"],
+        "goals": ["Reduce anxiety from unresolved problems", "Build confidence in handling challenges"],
+        "score_ranges": {"ANX": "15-21"},
+        "duration_minutes": 15,
+        "frequency": "As needed for specific worries"
+      },
+      {
+        "id": "Simple_Breathing_1xDay",
+        "name": "Simple Daily Breathing",
+        "parameters": ["STR"],
+        "goals": ["Minimal stress maintenance", "Build a daily calming habit"],
+        "score_ranges": {"STR": "0-4"},
+        "duration_minutes": 3,
+        "frequency": "Once daily"
+      },
+      {
+        "id": "Hobby_Time_Weekly",
+        "name": "Weekly Hobby Time",
+        "parameters": ["STR", "DEP"],
+        "goals": ["Maintain stress-relief outlets", "Protect non-work time"],
+        "score_ranges": {"STR": "0-4"},
+        "duration_minutes": 30,
+        "frequency": "Once per week minimum"
+      },
+      {
+        "id": "Routine_Breaks",
+        "name": "Scheduled Micro-Breaks",
+        "parameters": ["STR"],
+        "goals": ["Prevent stress accumulation", "Maintain focus and energy"],
+        "score_ranges": {"STR": "0-4"},
+        "duration_minutes": 5,
+        "frequency": "Every 90 minutes during work"
+      },
+      {
+        "id": "Box_Breathing_5min_Breaks",
+        "name": "Box Breathing During Stress Breaks",
+        "parameters": ["STR"],
+        "goals": ["Reduce mid-day stress accumulation", "Reset nervous system between tasks"],
+        "score_ranges": {"STR": "5-9"},
+        "duration_minutes": 5,
+        "frequency": "2-3 times during the work day"
+      },
+      {
+        "id": "Time_Blocking_Schedule",
+        "name": "Time Blocking",
+        "parameters": ["STR"],
+        "goals": ["Reduce overwhelm from too many tasks", "Build structure around work"],
+        "score_ranges": {"STR": "5-9"},
+        "duration_minutes": 15,
+        "frequency": "Once per day (morning planning)"
+      },
+      {
+        "id": "One_Enjoyable_Activity_Daily",
+        "name": "One Enjoyable Activity Daily",
+        "parameters": ["STR", "DEP"],
+        "goals": ["Maintain wellbeing buffer against stress", "Prevent burnout"],
+        "score_ranges": {"STR": "5-9"},
+        "duration_minutes": 15,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Stress_Log_Tracking",
+        "name": "Stress Trigger Log",
+        "parameters": ["STR"],
+        "goals": ["Identify stress patterns", "Enable targeted coping strategies"],
+        "score_ranges": {"STR": "10-14"},
+        "duration_minutes": 5,
+        "frequency": "Daily for 2 weeks"
+      },
+      {
+        "id": "Task_Breakdown_Planning",
+        "name": "Task Breakdown — Micro Steps",
+        "parameters": ["STR", "ANX", "DEP"],
+        "goals": ["Reduce overwhelm from large tasks", "Enable action despite high stress"],
+        "score_ranges": {"STR": "10-14"},
+        "duration_minutes": 10,
+        "frequency": "Weekly, then as needed"
+      },
+      {
+        "id": "Daily_Wind_Down_Routine",
+        "name": "Evening Wind-Down Routine",
+        "parameters": ["STR", "SLP"],
+        "goals": ["Decompress from daily stress", "Separate work from rest"],
+        "score_ranges": {"STR": "10-14"},
+        "duration_minutes": 20,
+        "frequency": "Every evening"
+      },
+      {
+        "id": "Crisis_Task_List",
+        "name": "Crisis Priority List",
+        "parameters": ["STR"],
+        "goals": ["Triage overwhelming tasks urgently", "Restore sense of control"],
+        "score_ranges": {"STR": "15-21"},
+        "duration_minutes": 15,
+        "frequency": "Immediately, then daily"
+      },
+      {
+        "id": "Delegation_Planning",
+        "name": "Delegation & Boundary Setting",
+        "parameters": ["STR"],
+        "goals": ["Reduce overload by redistributing responsibilities", "Practice saying no"],
+        "score_ranges": {"STR": "15-21"},
+        "duration_minutes": 15,
+        "frequency": "Once urgently, then ongoing"
+      },
+      {
+        "id": "Professional_Support_Info",
+        "name": "Finding Professional Stress Support",
+        "parameters": ["STR"],
+        "goals": ["Connect to professional support for severe stress"],
+        "score_ranges": {"STR": "15-21"},
+        "duration_minutes": 10,
+        "frequency": "One-time action"
+      }
+    ],
+    "Depression & Behavioral Activation": [
+      {
+        "id": "Gratitude_Journal_3xWeek",
+        "name": "Gratitude Journal",
+        "parameters": ["DEP", "SOC"],
+        "goals": ["Shift attention toward positives", "Lift mood gently", "Build positive thought habits"],
+        "score_ranges": {"DEP": "0-4"},
+        "duration_minutes": 5,
+        "frequency": "3 times per week"
+      },
+      {
+        "id": "Light_Stretching_10min",
+        "name": "Light Stretching",
+        "parameters": ["DEP", "ANX", "SLP"],
+        "goals": ["Release physical tension", "Re-energize body gently", "Counteract low-energy depression"],
+        "score_ranges": {"DEP": "0-4"},
+        "duration_minutes": 10,
+        "frequency": "Daily, ideally morning or evening"
+      },
+      {
+        "id": "Social_Activity_Weekly",
+        "name": "Weekly Social Activity",
+        "parameters": ["DEP", "SOC"],
+        "goals": ["Prevent isolation", "Maintain connection during mild depression"],
+        "score_ranges": {"DEP": "0-4"},
+        "duration_minutes": 30,
+        "frequency": "Once per week minimum"
+      },
+      {
+        "id": "Behavioral_Activation_Plan",
+        "name": "Behavioral Activation Plan",
+        "parameters": ["DEP"],
+        "goals": ["Break the depression-inactivity cycle", "Reintroduce pleasure and achievement"],
+        "score_ranges": {"DEP": "5-9"},
+        "duration_minutes": 15,
+        "frequency": "Weekly planning + daily micro-actions"
+      },
+      {
+        "id": "Connect_With_One_Person",
+        "name": "Connect With One Person",
+        "parameters": ["DEP", "SOC"],
+        "goals": ["Break isolation", "Reactivate social bonds during mild depression"],
+        "score_ranges": {"DEP": "5-9"},
+        "duration_minutes": 5,
+        "frequency": "Once this week, then build"
+      },
+      {
+        "id": "Enjoyable_Activity_15min",
+        "name": "Pleasant Activity — 15 Minutes",
+        "parameters": ["DEP", "ENG"],
+        "goals": ["Restore enjoyment", "Counteract anhedonia"],
+        "score_ranges": {"DEP": "5-9"},
+        "duration_minutes": 15,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Behavioral_Activation_Micro_Steps",
+        "name": "Behavioral Activation — Micro Steps",
+        "parameters": ["DEP"],
+        "goals": ["Re-engage with daily life in tiny steps", "Reduce overwhelm"],
+        "score_ranges": {"DEP": "10-14"},
+        "duration_minutes": 10,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Daily_Structure_Plan",
+        "name": "Daily Structure Plan",
+        "parameters": ["DEP"],
+        "goals": ["Create external scaffolding when internal motivation is absent"],
+        "score_ranges": {"DEP": "15-19"},
+        "duration_minutes": 10,
+        "frequency": "Plan each evening for the next day"
+      },
+      {
+        "id": "Behavioral_Activation_Scheduled",
+        "name": "Scheduled Behavioral Activation",
+        "parameters": ["DEP"],
+        "goals": ["Maintain activity despite severe low mood", "Prevent complete withdrawal"],
+        "score_ranges": {"DEP": "15-19"},
+        "duration_minutes": 15,
+        "frequency": "Pre-scheduled activities daily"
+      }
+    ],
+    "Cognitive Restructuring & Mental Clarity": [
+      {
+        "id": "CBT_Thought_Record_Daily",
+        "name": "CBT Thought Record",
+        "parameters": ["DEP", "ANX", "CDT"],
+        "goals": ["Challenge automatic negative thoughts", "Reduce cognitive distortions", "Improve mood"],
+        "score_ranges": {"DEP": "10-14", "ANX": "10-14", "CDT": "6-8"},
+        "duration_minutes": 10,
+        "frequency": "Daily or whenever a strong negative thought occurs"
+      },
+      {
+        "id": "Reality_Check_Journal_Weekly",
+        "name": "Weekly Reality Check Journal",
+        "parameters": ["CDT"],
+        "goals": ["Maintain clear thinking", "Catch distortions early"],
+        "score_ranges": {"CDT": "0-2"},
+        "duration_minutes": 10,
+        "frequency": "Once per week"
+      },
+      {
+        "id": "Thought_Awareness_Daily",
+        "name": "Daily Thought Awareness",
+        "parameters": ["CDT"],
+        "goals": ["Build metacognitive awareness", "Notice thinking patterns before they cause distress"],
+        "score_ranges": {"CDT": "0-2"},
+        "duration_minutes": 3,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Thought_Record_Basics",
+        "name": "Simplified Thought Record",
+        "parameters": ["CDT"],
+        "goals": ["Begin challenging distorted thinking", "Build cognitive flexibility"],
+        "score_ranges": {"CDT": "3-5"},
+        "duration_minutes": 5,
+        "frequency": "3x per week"
+      },
+      {
+        "id": "Challenge_Questions",
+        "name": "Challenge Questions for Negative Thoughts",
+        "parameters": ["CDT", "ANX"],
+        "goals": ["Systematically question distorted thoughts", "Build critical thinking about beliefs"],
+        "score_ranges": {"CDT": "3-5"},
+        "duration_minutes": 5,
+        "frequency": "Whenever a strong negative thought appears"
+      },
+      {
+        "id": "Balanced_Thinking",
+        "name": "Balanced Thinking Practice",
+        "parameters": ["CDT"],
+        "goals": ["Build habitual balanced thinking", "Replace extreme thinking patterns"],
+        "score_ranges": {"CDT": "3-5"},
+        "duration_minutes": 5,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Daily_Thought_Record",
+        "name": "Daily Full Thought Record",
+        "parameters": ["CDT", "DEP", "ANX"],
+        "goals": ["Systematically address moderate-severe cognitive distortions"],
+        "score_ranges": {"CDT": "6-8"},
+        "duration_minutes": 10,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Evidence_For_Against",
+        "name": "Evidence For & Against",
+        "parameters": ["CDT", "ANX"],
+        "goals": ["Test the reality of a feared or negative belief", "Reduce catastrophizing"],
+        "score_ranges": {"CDT": "6-8"},
+        "duration_minutes": 10,
+        "frequency": "For recurring feared thoughts"
+      },
+      {
+        "id": "Reality_Testing",
+        "name": "Reality Testing",
+        "parameters": ["CDT"],
+        "goals": ["Test distorted beliefs against real-world evidence"],
+        "score_ranges": {"CDT": "6-8"},
+        "duration_minutes": 10,
+        "frequency": "For specific feared outcomes"
+      },
+      {
+        "id": "Intensive_Thought_Tracking",
+        "name": "Intensive Thought Tracking",
+        "parameters": ["CDT"],
+        "goals": ["Map distortion patterns comprehensively", "Enable targeted CBT work"],
+        "score_ranges": {"CDT": "9-10"},
+        "duration_minutes": 10,
+        "frequency": "Daily, every significant negative thought"
+      },
+      {
+        "id": "Distortion_Log",
+        "name": "Cognitive Distortion Log",
+        "parameters": ["CDT"],
+        "goals": ["Track and categorize distortions systematically", "Build metacognitive awareness of patterns"],
+        "score_ranges": {"CDT": "9-10"},
+        "duration_minutes": 5,
+        "frequency": "Daily ongoing"
+      },
+      {
+        "id": "Professional_CBT_Referral",
+        "name": "Find a CBT Professional",
+        "parameters": ["CDT"],
+        "goals": ["Access professional CBT for severe distortions"],
+        "score_ranges": {"CDT": "9-10"},
+        "duration_minutes": 10,
+        "frequency": "One-time action"
+      }
+    ],
+    "Social Connection & Relationships": [
+      {
+        "id": "Contact_One_Trusted_Person",
+        "name": "Contact One Trusted Person",
+        "parameters": ["SOC"],
+        "goals": ["Break severe isolation immediately"],
+        "score_ranges": {"SOC": "0-2"},
+        "duration_minutes": 5,
+        "frequency": "Today, then daily"
+      },
+      {
+        "id": "Online_Support_Groups",
+        "name": "Online Support Groups",
+        "parameters": ["SOC"],
+        "goals": ["Find community when local connection is difficult"],
+        "score_ranges": {"SOC": "0-2"},
+        "duration_minutes": 15,
+        "frequency": "Several times per week"
+      },
+      {
+        "id": "Crisis_Line_Info",
+        "name": "Crisis Support Line",
+        "parameters": ["SOC", "SAFE"],
+        "goals": ["Immediate human contact for isolation or crisis"],
+        "score_ranges": {"SOC": "0-2", "SAFE": "6-8"},
+        "duration_minutes": 0,
+        "frequency": "As needed"
+      },
+      {
+        "id": "Text_One_Friend_This_Week",
+        "name": "Text One Friend This Week",
+        "parameters": ["SOC"],
+        "goals": ["Reactivate social connections", "Reduce moderate isolation"],
+        "score_ranges": {"SOC": "3-5"},
+        "duration_minutes": 3,
+        "frequency": "Once this week, then build"
+      },
+      {
+        "id": "Online_Community_Join",
+        "name": "Join an Online Community",
+        "parameters": ["SOC"],
+        "goals": ["Find shared interests and reduce isolation"],
+        "score_ranges": {"SOC": "3-5"},
+        "duration_minutes": 20,
+        "frequency": "Weekly participation"
+      },
+      {
+        "id": "Interest_Group_Search",
+        "name": "Find a Local or Online Interest Group",
+        "parameters": ["SOC"],
+        "goals": ["Build new social connections through shared activities"],
+        "score_ranges": {"SOC": "3-5"},
+        "duration_minutes": 20,
+        "frequency": "Attend once, then regularly"
+      },
+      {
+        "id": "Maintain_Regular_Contact",
+        "name": "Maintain Regular Contact",
+        "parameters": ["SOC"],
+        "goals": ["Deepen existing connections", "Prevent relationship drift"],
+        "score_ranges": {"SOC": "6-8"},
+        "duration_minutes": 10,
+        "frequency": "2-3 times per week"
+      },
+      {
+        "id": "Weekly_Social_Activity_SOC",
+        "name": "Weekly Social Activity",
+        "parameters": ["SOC", "DEP"],
+        "goals": ["Regularly invest in social wellbeing", "Build connection habits"],
+        "score_ranges": {"SOC": "6-8"},
+        "duration_minutes": 60,
+        "frequency": "Once per week"
+      },
+      {
+        "id": "Express_Gratitude",
+        "name": "Express Gratitude to Someone",
+        "parameters": ["SOC", "DEP"],
+        "goals": ["Deepen bonds", "Increase feelings of connection"],
+        "score_ranges": {"SOC": "6-8"},
+        "duration_minutes": 5,
+        "frequency": "Once per week"
+      },
+      {
+        "id": "Deepen_Connections",
+        "name": "Deepen Existing Connections",
+        "parameters": ["SOC"],
+        "goals": ["Move from surface-level to meaningful relationships"],
+        "score_ranges": {"SOC": "9-10"},
+        "duration_minutes": 30,
+        "frequency": "Monthly with key relationships"
+      },
+      {
+        "id": "Reciprocal_Support",
+        "name": "Practice Reciprocal Support",
+        "parameters": ["SOC"],
+        "goals": ["Strengthen relationships through giving support"],
+        "score_ranges": {"SOC": "9-10"},
+        "duration_minutes": 15,
+        "frequency": "Ongoing"
+      },
+      {
+        "id": "Community_Involvement",
+        "name": "Community Involvement",
+        "parameters": ["SOC"],
+        "goals": ["Build sense of purpose and belonging through contributing to something larger"],
+        "score_ranges": {"SOC": "9-10"},
+        "duration_minutes": 60,
+        "frequency": "Monthly minimum"
+      }
+    ],
+    "Safety, Crisis & Professional Support": [
+      {
+        "id": "Professional_Help_Info",
+        "name": "Finding Professional Support",
+        "parameters": ["DEP", "ANX"],
+        "goals": ["Connect to professional mental health care"],
+        "score_ranges": {"DEP": "15-19", "ANX": "15-21"},
+        "duration_minutes": 10,
+        "frequency": "One-time action"
+      },
+      {
+        "id": "Crisis_Support_Resources",
+        "name": "Crisis Support Resources",
+        "parameters": ["DEP", "SAFE"],
+        "goals": ["Immediate safety support", "Connect to crisis services"],
+        "score_ranges": {"DEP": "20-27"},
+        "duration_minutes": 0,
+        "frequency": "Immediate"
+      },
+      {
+        "id": "Safety_Plan_Building",
+        "name": "Personal Safety Plan",
+        "parameters": ["DEP", "SAFE"],
+        "goals": ["Create a clear crisis protocol", "Reduce risk during high distress"],
+        "score_ranges": {"DEP": "20-27", "SAFE": "6-8"},
+        "duration_minutes": 20,
+        "frequency": "Create once, review monthly"
+      },
+      {
+        "id": "Immediate_Professional_Help",
+        "name": "Seek Immediate Professional Help",
+        "parameters": ["DEP"],
+        "goals": ["Urgent connection to professional care"],
+        "score_ranges": {"DEP": "20-27"},
+        "duration_minutes": 0,
+        "frequency": "Now"
+      },
+      {
+        "id": "No_Crisis_Action",
+        "name": "Continue Normal Coping",
+        "parameters": ["SAFE"],
+        "goals": ["Maintain emotional safety through regular coping"],
+        "score_ranges": {"SAFE": "0-2"},
+        "duration_minutes": 0,
+        "frequency": "Ongoing"
+      },
+      {
+        "id": "Normal_Coping_Support",
+        "name": "Everyday Coping Toolkit",
+        "parameters": ["SAFE"],
+        "goals": ["Maintain emotional resilience", "Build protective coping habits"],
+        "score_ranges": {"SAFE": "0-2"},
+        "duration_minutes": 10,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Ask_About_Supports",
+        "name": "Identify Your Support Network",
+        "parameters": ["SAFE"],
+        "goals": ["Map available support before it's needed urgently"],
+        "score_ranges": {"SAFE": "3-5"},
+        "duration_minutes": 10,
+        "frequency": "Once now, update regularly"
+      },
+      {
+        "id": "Suggest_Talk_Trusted_Person",
+        "name": "Talk to Someone You Trust",
+        "parameters": ["SAFE"],
+        "goals": ["Break silence around distress", "Access human support immediately"],
+        "score_ranges": {"SAFE": "3-5"},
+        "duration_minutes": 15,
+        "frequency": "Today"
+      },
+      {
+        "id": "Encourage_Professional_Help",
+        "name": "Reach Out to a Professional",
+        "parameters": ["SAFE"],
+        "goals": ["Connect to professional mental health support"],
+        "score_ranges": {"SAFE": "3-5"},
+        "duration_minutes": 10,
+        "frequency": "Today"
+      },
+      {
+        "id": "Encourage_Professional_Help_Strong",
+        "name": "Seek Professional Help Urgently",
+        "parameters": ["SAFE"],
+        "goals": ["Urgent connection to mental health professional"],
+        "score_ranges": {"SAFE": "6-8"},
+        "duration_minutes": 0,
+        "frequency": "Now"
+      },
+      {
+        "id": "Safety_Plan_Detail",
+        "name": "Detailed Safety Plan",
+        "parameters": ["SAFE"],
+        "goals": ["Create immediate crisis protocol", "Build safety structure"],
+        "score_ranges": {"SAFE": "6-8"},
+        "duration_minutes": 20,
+        "frequency": "Build now, review with professional"
+      },
+      {
+        "id": "Crisis_Immediate",
+        "name": "Immediate Crisis Action",
+        "parameters": ["SAFE"],
+        "goals": ["Immediate safety"],
+        "score_ranges": {"SAFE": "9+"},
+        "duration_minutes": 0,
+        "frequency": "Right now"
+      },
+      {
+        "id": "Emergency_Services_Info",
+        "name": "Emergency Services",
+        "parameters": ["SAFE"],
+        "goals": ["Access emergency mental health support immediately"],
+        "score_ranges": {"SAFE": "9+"},
+        "duration_minutes": 0,
+        "frequency": "Now"
+      },
+      {
+        "id": "Ask_Someone_To_Stay_With_You",
+        "name": "Ask Someone to Stay With You",
+        "parameters": ["SAFE"],
+        "goals": ["Immediate human presence as protective factor"],
+        "score_ranges": {"SAFE": "9+"},
+        "duration_minutes": 0,
+        "frequency": "Right now"
+      },
+      {
+        "id": "Ask_Remove_Means",
+        "name": "Reduce Access to Means",
+        "parameters": ["SAFE"],
+        "goals": ["Direct risk reduction through means restriction"],
+        "score_ranges": {"SAFE": "9+"},
+        "duration_minutes": 5,
+        "frequency": "Now"
+      }
+    ],
+    "App Engagement & Habit Formation": [
+      {
+        "id": "Encourage_First_Checkin",
+        "name": "Complete Your First Check-In",
+        "parameters": ["ENG"],
+        "goals": ["Begin app engagement", "Establish the first habit"],
+        "score_ranges": {"ENG": "0-2"},
+        "duration_minutes": 2,
+        "frequency": "Today"
+      },
+      {
+        "id": "One_Exercise_Today",
+        "name": "Try One Exercise Today",
+        "parameters": ["ENG"],
+        "goals": ["Experience the app's exercises", "Build confidence in self-help tools"],
+        "score_ranges": {"ENG": "0-2"},
+        "duration_minutes": 5,
+        "frequency": "Today"
+      },
+      {
+        "id": "App_Reminder_Setup",
+        "name": "Set an App Reminder",
+        "parameters": ["ENG"],
+        "goals": ["Use external cue to build habit", "Overcome low engagement inertia"],
+        "score_ranges": {"ENG": "0-2"},
+        "duration_minutes": 2,
+        "frequency": "One-time setup"
+      },
+      {
+        "id": "Daily_Reminder_Set",
+        "name": "Set Your Daily Routine",
+        "parameters": ["ENG"],
+        "goals": ["Build consistent daily use", "Transition from sporadic to habitual use"],
+        "score_ranges": {"ENG": "3-5"},
+        "duration_minutes": 5,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Exercise_Challenge",
+        "name": "5-Day Exercise Challenge",
+        "parameters": ["ENG"],
+        "goals": ["Build exercise completion habit", "Experience progress over multiple days"],
+        "score_ranges": {"ENG": "3-5"},
+        "duration_minutes": 10,
+        "frequency": "Daily for 5 days"
+      },
+      {
+        "id": "Streak_Goal_3_Days",
+        "name": "Build a 3-Day Streak",
+        "parameters": ["ENG"],
+        "goals": ["Experience momentum through consistency"],
+        "score_ranges": {"ENG": "3-5"},
+        "duration_minutes": 5,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Celebrate_Progress",
+        "name": "Celebrate Your Progress",
+        "parameters": ["ENG"],
+        "goals": ["Reinforce consistent engagement", "Build intrinsic motivation"],
+        "score_ranges": {"ENG": "6-8"},
+        "duration_minutes": 5,
+        "frequency": "Weekly"
+      },
+      {
+        "id": "Streak_Building",
+        "name": "Build a 14-Day Streak",
+        "parameters": ["ENG"],
+        "goals": ["Solidify daily engagement as a habit"],
+        "score_ranges": {"ENG": "6-8"},
+        "duration_minutes": 5,
+        "frequency": "Daily"
+      },
+      {
+        "id": "Weekly_Reflection",
+        "name": "Weekly Reflection",
+        "parameters": ["ENG", "CDT"],
+        "goals": ["Deepen learning from daily practice", "Connect progress to wellbeing changes"],
+        "score_ranges": {"ENG": "6-8"},
+        "duration_minutes": 10,
+        "frequency": "Weekly"
+      },
+      {
+        "id": "Acknowledge_Dedication",
+        "name": "Acknowledge Your Dedication",
+        "parameters": ["ENG"],
+        "goals": ["Reinforce excellent engagement", "Build identity-based motivation"],
+        "score_ranges": {"ENG": "9-10"},
+        "duration_minutes": 5,
+        "frequency": "Monthly"
+      },
+      {
+        "id": "Deepen_Reflection",
+        "name": "Deep Monthly Reflection",
+        "parameters": ["ENG"],
+        "goals": ["Extract maximum insight from sustained practice", "Identify long-term patterns"],
+        "score_ranges": {"ENG": "9-10"},
+        "duration_minutes": 20,
+        "frequency": "Monthly"
+      },
+      {
+        "id": "Share_Success",
+        "name": "Share Your Progress",
+        "parameters": ["ENG", "SOC"],
+        "goals": ["Reinforce behavior through social sharing", "Potentially inspire others"],
+        "score_ranges": {"ENG": "9-10"},
+        "duration_minutes": 5,
+        "frequency": "When significant milestones occur"
+      }
+    ]
+  }
+}
